@@ -1,0 +1,47 @@
+name: apk
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.24.5"
+          cache: true
+
+      - name: scaffold android platform + install sources
+        run: |
+          cd app
+          flutter create --platforms=android --org com.dshblack --project-name dsh_black .
+          cp template/main.dart lib/main.dart
+          flutter pub get
+
+      - name: build release apk
+        run: |
+          cd app
+          flutter build apk --release --no-tree-shake-icons
+
+      - name: report
+        run: |
+          ls -l app/build/app/outputs/flutter-apk/
+          sha256sum app/build/app/outputs/flutter-apk/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-black-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
