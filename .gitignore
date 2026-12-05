@@ -1,0 +1,10 @@
+# build output
+app/build/
+app/.dart_tool/
+app/.gradle/
+app/android/.gradle/
+runs/
+*.apk
+*.aab
+*.log
+node_modules/
